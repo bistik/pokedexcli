@@ -1,0 +1,9 @@
+package main
+
+import "github.com/bistik/pokedexcli/internal/pokeapi"
+
+type config struct {
+	pokeapiClient    pokeapi.Client
+	nextLocationsURL *string
+	prevLocationsURL *string
+}
