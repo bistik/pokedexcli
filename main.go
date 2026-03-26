@@ -13,6 +13,8 @@ func main() {
 
 	cfg := config{
 		pokeapiClient: client,
+		catchAttempts: make(map[string]int),
+		caughtPokemon: []string{},
 	}
 
 	startRepl(&cfg)

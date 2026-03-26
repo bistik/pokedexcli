@@ -2,7 +2,9 @@ package main
 
 import (
 	"fmt"
+	"math/rand/v2"
 	"os"
+	"strings"
 
 	"github.com/bistik/pokedexcli/internal/pokeapi"
 )
@@ -39,6 +41,11 @@ func getCommands() map[string]cliCommand {
 			name:        "explore",
 			description: "Explore an area",
 			callback:    commandExplore,
+		},
+		"catch": {
+			name:        "catch",
+			description: "Catch a pokemon",
+			callback:    commandCatch,
 		},
 	}
 }
@@ -103,5 +110,40 @@ func commandExplore(cfg *config, args []string) error {
 	for _, encounter := range locationArea.PokemonEncounters {
 		fmt.Println(" - ", encounter.Pokemon.Name)
 	}
+	return nil
+}
+
+func commandCatch(cfg *config, args []string) error {
+	pokemonName := strings.Join(args, "")
+	url := pokeapi.GetPokemonURL(pokemonName)
+	pokemon, err := cfg.pokeapiClient.GetPokemon(url)
+	if err != nil {
+		return err
+	}
+	baseChance := 150 - pokemon.BaseExperience
+	if baseChance < 20 {
+		baseChance = 20
+	}
+	attempts, ok := cfg.catchAttempts[pokemonName]
+	if !ok {
+		attempts = 0
+	}
+	chance := baseChance + attempts*15
+	if chance > 90 {
+		chance = 90
+	}
+	roll := rand.IntN(100)
+	caught := roll < chance
+	fmt.Printf("Throwing a Pokeball at %s...\n", pokemonName)
+	if caught {
+		// reset attempts
+		fmt.Println(pokemonName, "was caught!")
+		delete(cfg.catchAttempts, pokemonName)
+		cfg.caughtPokemon = append(cfg.caughtPokemon, pokemonName)
+		return nil
+	}
+	// add attempts
+	fmt.Println(pokemonName, "escaped!")
+	cfg.catchAttempts[pokemonName]++
 	return nil
 }

@@ -6,4 +6,6 @@ type config struct {
 	pokeapiClient    pokeapi.Client
 	nextLocationsURL *string
 	prevLocationsURL *string
+	catchAttempts    map[string]int
+	caughtPokemon    []string
 }
