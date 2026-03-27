@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"math/rand/v2"
 	"os"
 	"strings"
@@ -52,6 +53,11 @@ func getCommands() map[string]cliCommand {
 			name:        "inspect",
 			description: "Inspect a pokemon",
 			callback:    commandInspect,
+		},
+		"pokedex": {
+			name:        "pokedex",
+			description: "Show all pokemons caught",
+			callback:    commandPokedex,
 		},
 	}
 }
@@ -144,6 +150,7 @@ func commandCatch(cfg *config, args []string) error {
 	if caught {
 		// reset attempts
 		fmt.Println(pokemonName, "was caught!")
+		fmt.Println("You may now inspect it with the inspect command.")
 		delete(cfg.catchAttempts, pokemonName)
 		cfg.caughtPokemon[pokemonName] = pokemon
 		return nil
@@ -176,4 +183,12 @@ func commandInspect(cfg *config, args []string) error {
 		return nil
 	}
 	return errors.New("you have not caught that pokemon")
+}
+
+func commandPokedex(cfg *config, args []string) error {
+	fmt.Println("Your Pokedex:")
+	for pokemon := range maps.Keys(cfg.caughtPokemon) {
+		fmt.Println(" -", pokemon)
+	}
+	return nil
 }
