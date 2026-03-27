@@ -28,7 +28,10 @@ func startRepl(cfg *config) {
 			commandArg = words[1:]
 		}
 		if command, ok := getCommands()[commandName]; ok {
-			command.callback(cfg, commandArg)
+			err := command.callback(cfg, commandArg)
+			if err != nil {
+				fmt.Println(err)
+			}
 			continue
 		}
 		fmt.Println("Unknown command")

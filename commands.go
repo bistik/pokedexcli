@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"math/rand/v2"
 	"os"
@@ -46,6 +47,11 @@ func getCommands() map[string]cliCommand {
 			name:        "catch",
 			description: "Catch a pokemon",
 			callback:    commandCatch,
+		},
+		"inspect": {
+			name:        "inspect",
+			description: "Inspect a pokemon",
+			callback:    commandInspect,
 		},
 	}
 }
@@ -139,11 +145,35 @@ func commandCatch(cfg *config, args []string) error {
 		// reset attempts
 		fmt.Println(pokemonName, "was caught!")
 		delete(cfg.catchAttempts, pokemonName)
-		cfg.caughtPokemon = append(cfg.caughtPokemon, pokemonName)
+		cfg.caughtPokemon[pokemonName] = pokemon
 		return nil
 	}
 	// add attempts
 	fmt.Println(pokemonName, "escaped!")
 	cfg.catchAttempts[pokemonName]++
 	return nil
+}
+
+func commandInspect(cfg *config, args []string) error {
+	pokemonName := strings.Join(args, "")
+	pokemon, ok := cfg.caughtPokemon[pokemonName]
+	if ok {
+		fmt.Println("Name:", pokemonName)
+		fmt.Println("Height:", pokemon.Height)
+		fmt.Println("Weight:", pokemon.Weight)
+		if len(pokemon.Stats) > 1 {
+			fmt.Println("Stats:")
+			for _, stats := range pokemon.Stats {
+				fmt.Printf("  -%s: %d\n", stats.Stat.Name, stats.BaseStat)
+			}
+		}
+		if len(pokemon.Types) > 1 {
+			fmt.Println("Types:")
+			for _, types := range pokemon.Types {
+				fmt.Println("  -", types.Type.Name)
+			}
+		}
+		return nil
+	}
+	return errors.New("you have not caught that pokemon")
 }

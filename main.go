@@ -14,7 +14,7 @@ func main() {
 	cfg := config{
 		pokeapiClient: client,
 		catchAttempts: make(map[string]int),
-		caughtPokemon: []string{},
+		caughtPokemon: make(map[string]pokeapi.Pokemon),
 	}
 
 	startRepl(&cfg)

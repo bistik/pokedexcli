@@ -7,5 +7,5 @@ type config struct {
 	nextLocationsURL *string
 	prevLocationsURL *string
 	catchAttempts    map[string]int
-	caughtPokemon    []string
+	caughtPokemon    map[string]pokeapi.Pokemon
 }
